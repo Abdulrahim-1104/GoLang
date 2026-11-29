@@ -36,9 +36,42 @@ Go program
 │   └── Requests memory from OS when necessary
 │
 └── Garbage collector
-    ├── Finds roots
+    ├── Finds roots (roots are the place where the program to hold heap objects like global variables, stack variables, registers etc.)
     ├── Traces pointers
     ├── Marks reachable objects
     ├── Sweeps unreachable objects
     └── Makes memory reusable
+```
+
+Mark and Sweep Algorithm:
+object 1 : live
+object 2 : dead
+object 3 : live
+object 4 : dead
+
+after reclamation:
+object 1 : live
+object 2 : free
+object 3 : live
+object 4 : free
+
+The GC still needs brief stop-the-world pauses.
+
+Stop-the-world means temporarily pausing application goroutines so the runtime can safely perform certain GC operations.
+A write barrier is extra runtime work performed when pointers are changed during certain GC phases.
+
+```go
+// GOGC controls the trade-off between memory usage and GC CPU work.
+// More memory can be allocated between GC cycles.
+// Less memory is allocated between GC cycles.
+// Default is 100, which means GC runs when heap size doubles.
+
+GOGC=100
+
+```
+
+```go
+// GOMEMLIMIT is a runtime memory limit.
+// This is especially useful for services running inside containers with a memory limit.
+GOMEMLIMIT=500MiB go run .
 ```

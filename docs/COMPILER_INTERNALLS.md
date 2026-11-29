@@ -1,6 +1,6 @@
 # Compiler Internal Architecture Flow
 
-![alt text](/assets/image.png)
+![alt text](/assets/compiler_architecture.png)
 
 # Parsing
 
