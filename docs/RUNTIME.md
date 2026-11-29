@@ -3,35 +3,7 @@
 - Go runtime is not a machine or a server. Its just used to manage the execution of the go program.
 - Simply the go machine code is just a cpu understanble but the cpu does not understand the go concepts so we have a runtime which is we tell the cpu 'This is what go does for this thing'.
 
-```
-              ┌──────────────────────┐
-              │      GO RUNTIME     │
-              └──────────┬───────────┘
-                         │
-       ┌─────────────────┼─────────────────┐
-       │                 │                 │
-       ▼                 ▼                 ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│  Goroutine   │ │   Memory     │ │   Garbage    │
-│  Scheduler   │ │  Allocator   │ │  Collector   │
-└──────────────┘ └──────────────┘ └──────────────┘
-       │                 │                 │
-       ▼                 ▼                 ▼
-  Executes          Allocates          Reclaims
-  Goroutines        Memory             Unused Memory
-
-       ┌─────────────────┴─────────────────┐
-       │                                   │
-       ▼                                   ▼
-┌──────────────────┐             ┌──────────────────┐
-│     Channel &    │             │   OS & Network   │
-│  Synchronization │             │     Support      │
-└──────────────────┘             └──────────────────┘
-       │                                   │
-       ▼                                   ▼
- Coordinates Goroutines              Handles Threads,
-    & Waiting                       Timers & Networking
-```
+![alt text](/assets/runtime.png)
 
 # Concurrency in Go
 
