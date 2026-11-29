@@ -1,3 +1,38 @@
+# Go Runtime
+
+- Go runtime is not a machine or a server. Its just used to manage the execution of the go program.
+- Simply the go machine code is just a cpu understanble but the cpu does not understand the go concepts so we have a runtime which is we tell the cpu 'This is what go does for this thing'.
+
+```
+              ┌──────────────────────┐
+              │      GO RUNTIME     │
+              └──────────┬───────────┘
+                         │
+       ┌─────────────────┼─────────────────┐
+       │                 │                 │
+       ▼                 ▼                 ▼
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│  Goroutine   │ │   Memory     │ │   Garbage    │
+│  Scheduler   │ │  Allocator   │ │  Collector   │
+└──────────────┘ └──────────────┘ └──────────────┘
+       │                 │                 │
+       ▼                 ▼                 ▼
+  Executes          Allocates          Reclaims
+  Goroutines        Memory             Unused Memory
+
+       ┌─────────────────┴─────────────────┐
+       │                                   │
+       ▼                                   ▼
+┌──────────────────┐             ┌──────────────────┐
+│     Channel &    │             │   OS & Network   │
+│  Synchronization │             │     Support      │
+└──────────────────┘             └──────────────────┘
+       │                                   │
+       ▼                                   ▼
+ Coordinates Goroutines              Handles Threads,
+    & Waiting                       Timers & Networking
+```
+
 # Concurrency in Go
 
 **Concurrent** program can start all three tasks and allow each to make progress while others are waiting with the help of context switching.
@@ -33,7 +68,13 @@ Many OS threads process group of goroutines
 - M — Machine
   An OS thread. This is the actual thread that executes machine instructions.
 - P — Processor
-  A runtime resource required for an M to execute Go code. It holds scheduler resources and a local goroutine run queue.
+  A runtime resource(which is a bulk of thins that go routine needs to execute) required for an M to execute Go code. It holds scheduler resources and a local goroutine run queue.
+
+  **_Inside P, Go keeps things such as:_**
+  - A local queue of goroutines ready to run.
+  - Memory allocation resources used by the Go allocator.
+  - Scheduler-related state.
+  - Other runtime bookkeeping information.
 
 ```
               Go Scheduler
@@ -120,10 +161,60 @@ Runnable when channel receives data
 Running
    |
    v
-Dead
+ Dead
 ```
 
-# How Channels Work
+# Go Memory Allocator
+
+Go uses memory allocation during runtime and based on the type of the data go decides how to allocate the memory whether it should be on the stack or on the heap.
+
+# Go GC (Garbage Collector)
+
+Go runtime has a garbage collector that runs in the background and frees up the memory that is no longer being used by the program.
+
+```
+Finds roots (roots are the place where the program to hold heap objects like global variables, stack variables, registers etc.)
+    ├── Traces pointers
+    ├── Marks reachable objects
+    ├── Sweeps unreachable objects
+    └── Makes memory reusable
+
+Mark and Sweep Algorithm:
+
+   object 1 : live
+   object 2 : dead
+   object 3 : live
+   object 4 : dead
+
+   after reclamation:
+   object 1 : live
+   object 2 : free
+   object 3 : live
+   object 4 : free
+```
+
+The GC still needs brief stop-the-world pauses.
+
+Stop-the-world means temporarily pausing application goroutines so the runtime can safely perform certain GC operations.
+A write barrier is extra runtime work performed when pointers are changed during certain GC phases.
+
+```go
+// GOGC controls the trade-off between memory usage and GC CPU work.
+// More memory can be allocated between GC cycles.
+// Less memory is allocated between GC cycles.
+// Default is 100, which means GC runs when heap size doubles.
+
+GOGC=100
+
+```
+
+```go
+// GOMEMLIMIT is a runtime memory limit.
+// This is especially useful for services running inside containers with a memory limit.
+GOMEMLIMIT=500MiB go run .
+```
+
+# Go Channels
 
 - Channel is a synchronous object for go routines.
 - Channel can control the go routines lifecycle.
